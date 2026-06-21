@@ -1,3 +1,4 @@
+@'
 # Visual Studio / .NET
 .vs/
 bin/
@@ -52,3 +53,4 @@ Webcam/
 # OS files
 Thumbs.db
 Desktop.ini
+'@ | Set-Content -Encoding utf8 .gitignore
