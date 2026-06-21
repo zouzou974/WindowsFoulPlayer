@@ -1,0 +1,13 @@
+{
+  "VerificationPassword": "CHANGE_ME",
+  "CountdownSeconds": 30,
+  "ScreenshotEnabled": true,
+  "WebcamEnabled": false,
+  "TelegramEnabled": false,
+  "TelegramBotToken": "YOUR_TELEGRAM_BOT_TOKEN",
+  "TelegramChatId": "YOUR_TELEGRAM_CHAT_ID",
+  "SendInitialScreenshotToTelegram": false,
+  "SendInitialWebcamPhotoToTelegram": false,
+  "PublicIpLookupEnabled": false,
+  "StartupWithWindows": false
+}

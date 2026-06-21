@@ -1,0 +1,54 @@
+# Visual Studio / .NET
+.vs/
+bin/
+obj/
+*.user
+*.suo
+*.rsuser
+
+# Build / publish outputs
+publish/
+Publish/
+WFP_Publish/
+*.exe
+*.msi
+
+# Configuration and secrets
+config.json
+appsettings.json
+appsettings.*.json
+*.env
+.env
+*.secret
+*.secrets
+telegram_token.txt
+chat_id.txt
+
+# Generated logs and sessions
+logs/
+Logs/
+sessions/
+Sessions/
+session_*/
+Session_*/
+outgoing/
+Outgoing/
+
+# Captures and recordings
+screenshots/
+Screenshots/
+recordings/
+Recordings/
+webcam/
+Webcam/
+*.png
+*.jpg
+*.jpeg
+*.bmp
+*.mp4
+*.avi
+*.mkv
+
+# OS files
+Thumbs.db
+Desktop.ini
