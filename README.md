@@ -117,7 +117,7 @@ Use `config.example.json` as a template and create your own local `config.json` 
 
 This project is distributed under a restrictive personal-use license.
 
-See the `LICENSE` file for details.
+See the `LICENSE.md` file for details.
 
 This is not a standard open-source license. Usage is limited to personal, educational, defensive, and authorized environments only.
 
