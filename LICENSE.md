@@ -1,6 +1,6 @@
 # Personal Use and Authorized Device License
 
-Copyright (c) 2026 Mohammad Amode
+Copyright (c) 2026 Zoubair Amode
 
 All rights reserved except as expressly granted below.
 
