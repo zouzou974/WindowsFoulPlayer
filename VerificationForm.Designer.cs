@@ -1,4 +1,4 @@
-﻿namespace WindowsFoulPlayer_v1._0
+﻿namespace WindowsFoulPlayer
 {
     partial class VerificationForm
     {

@@ -1,13 +1,17 @@
-﻿using System;
-using System.IO;
-
-namespace WindowsFoulPlayer.Services
+﻿namespace WindowsFoulPlayer.Services
 {
     public class LogService
     {
         private string GetTimestamp()
         {
             return DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss");
+        }
+        public void AppendMonitoringEndedAutomaticallyAfterScreenRecordingLog(string logFilePath)
+        {
+            AppendLine(
+                logFilePath,
+                "Monitoring ended automatically after screen recording."
+            );
         }
 
         private void AppendLine(string logFilePath, string message)
@@ -184,6 +188,101 @@ namespace WindowsFoulPlayer.Services
             );
 
             return logFilePath;
+        }
+
+        public void AppendScreenRecordingFolderLog(string logFilePath, string screenRecordingFolderPath)
+        {
+            AppendLine(
+                logFilePath,
+                "Screen recording folder: " + screenRecordingFolderPath
+            );
+        }
+
+        public void AppendScreenRecordingStartedLog(string logFilePath, string videoFilePath)
+        {
+            AppendLine(
+                logFilePath,
+                "Screen recording started: " + videoFilePath
+            );
+        }
+
+        public void AppendScreenRecordingStoppedLog(string logFilePath, string reason)
+        {
+            AppendLine(
+                logFilePath,
+                "Screen recording stopped: " + reason
+            );
+        }
+
+        public void AppendScreenRecordingFileSizeLimitLog(string logFilePath, int maxFileSizeMB)
+        {
+            AppendLine(
+                logFilePath,
+                "Screen recording stopped because file size limit was reached: " + maxFileSizeMB + " MB"
+            );
+        }
+
+        public void AppendWebcamRepeatedPhotoLog(string logFilePath, string webcamPhotoPath)
+        {
+            AppendLine(
+                logFilePath,
+                "Repeated webcam photo: " + webcamPhotoPath
+            );
+        }
+
+        public void AppendWebcamRepeatedPhotoMonitoringStartedLog(string logFilePath, int intervalSeconds)
+        {
+            AppendLine(
+                logFilePath,
+                "Repeated webcam photos started. Interval seconds: " + intervalSeconds
+            );
+        }
+
+        public void AppendWebcamRecordingFolderLog(string logFilePath, string webcamRecordingFolderPath)
+        {
+            AppendLine(
+                logFilePath,
+                "Webcam recording folder: " + webcamRecordingFolderPath
+            );
+        }
+
+        public void AppendWebcamRecordingStartedLog(string logFilePath, string videoFilePath)
+        {
+            AppendLine(
+                logFilePath,
+                "Webcam recording started: " + videoFilePath
+            );
+        }
+
+        public void AppendWebcamRecordingStoppedLog(string logFilePath, string reason)
+        {
+            AppendLine(
+                logFilePath,
+                "Webcam recording stopped: " + reason
+            );
+        }
+
+        public void AppendWebcamRecordingFileSizeLimitLog(string logFilePath, int maxFileSizeMB)
+        {
+            AppendLine(
+                logFilePath,
+                "Webcam recording stopped because file size limit was reached: " + maxFileSizeMB + " MB"
+            );
+        }
+
+        public void AppendWebcamMonitoringModeLog(string logFilePath, string webcamMonitoringMode)
+        {
+            AppendLine(logFilePath, "Webcam monitoring mode: " + webcamMonitoringMode);
+        }
+
+        public void AppendWebcamRepeatedPhotoIntervalLog(string logFilePath, int intervalSeconds)
+        {
+            AppendLine(logFilePath, "Webcam repeated photo interval: " + intervalSeconds + " second(s)");
+        }
+
+        public void AppendWebcamRecordingDurationModeLog(string logFilePath, string durationMode)
+        {
+            AppendLine(logFilePath, "Webcam recording duration mode: " + durationMode);
         }
     }
 }

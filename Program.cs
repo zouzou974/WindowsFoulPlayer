@@ -2,7 +2,7 @@ using WindowsFoulPlayer.Models;
 using WindowsFoulPlayer.Services;
 
 
-namespace WindowsFoulPlayer_v1._0
+namespace WindowsFoulPlayer
 {
     internal static class Program
     {
