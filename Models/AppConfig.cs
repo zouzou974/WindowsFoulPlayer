@@ -41,5 +41,29 @@
 
         public bool StopShortcutEnabled { get; set; } = false;
         public string StopShortcutProtected { get; set; } = "";
+
+        public ScreenMonitoringMode ScreenMonitoringMode { get; set; } = ScreenMonitoringMode.Screenshots;
+
+        public ScreenRecordingDurationMode ScreenRecordingDurationMode { get; set; } = ScreenRecordingDurationMode.WholeSession;
+
+        public int ScreenRecordingFirstMinutes { get; set; } = 2;
+
+        public int ScreenRecordingIntervalEveryMinutes { get; set; } = 5;
+
+        public int ScreenRecordingIntervalDurationMinutes { get; set; } = 1;
+
+        public int ScreenRecordingMaxFileSizeMB { get; set; } = 100;
+
+        public WebcamMonitoringMode WebcamMonitoringMode { get; set; } = WebcamMonitoringMode.InitialPhotoOnly;
+
+        public int WebcamRepeatedPhotoIntervalSeconds { get; set; } = 30;
+
+        public WebcamRecordingDurationMode WebcamRecordingDurationMode { get; set; } = WebcamRecordingDurationMode.WholeSession;
+
+        public int WebcamRecordingFirstMinutes { get; set; } = 2;
+
+        public int WebcamRecordingMaxFileSizeMB { get; set; } = 200;
+
+        public string WebcamDeviceName { get; set; } = "";
     }
 }

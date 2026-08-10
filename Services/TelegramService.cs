@@ -14,6 +14,9 @@ namespace WindowsFoulPlayer.Services
             {
                 using HttpClient client = new HttpClient();
 
+                client.Timeout = TimeSpan.FromSeconds(8);
+                client.DefaultRequestHeaders.UserAgent.ParseAdd("WindowsFoulPlayer/5.0");
+
                 string url =
                     "https://api.telegram.org/bot" +
                     botToken +
@@ -21,9 +24,9 @@ namespace WindowsFoulPlayer.Services
 
                 var content = new FormUrlEncodedContent(new[]
                 {
-                    new KeyValuePair<string, string>("chat_id", chatId),
-                    new KeyValuePair<string, string>("text", message)
-                });
+                new KeyValuePair<string, string>("chat_id", chatId),
+                new KeyValuePair<string, string>("text", message)
+            });
 
                 HttpResponseMessage response = await client.PostAsync(url, content);
 
@@ -40,11 +43,26 @@ namespace WindowsFoulPlayer.Services
 
                 string errorText = await response.Content.ReadAsStringAsync();
 
+                if (string.IsNullOrWhiteSpace(errorText))
+                {
+                    errorText = "Telegram returned HTTP " + (int)response.StatusCode;
+                }
+
                 return new NotificationResult
                 {
                     Success = false,
                     ChannelName = "Telegram",
                     ErrorMessage = errorText,
+                    SentAt = DateTime.Now
+                };
+            }
+            catch (TaskCanceledException)
+            {
+                return new NotificationResult
+                {
+                    Success = false,
+                    ChannelName = "Telegram",
+                    ErrorMessage = "timeout",
                     SentAt = DateTime.Now
                 };
             }
@@ -59,16 +77,42 @@ namespace WindowsFoulPlayer.Services
                 };
             }
         }
+
         public async Task<NotificationResult> SendPhotoAsync(
-                string botToken,
-                string chatId,
-                string photoPath,
-                string caption
+            string botToken,
+            string chatId,
+            string photoPath,
+            string caption
         )
         {
             try
             {
+                if (string.IsNullOrWhiteSpace(photoPath))
+                {
+                    return new NotificationResult
+                    {
+                        Success = false,
+                        ChannelName = "TelegramPhoto",
+                        ErrorMessage = "photo path is empty",
+                        SentAt = DateTime.Now
+                    };
+                }
+
+                if (!File.Exists(photoPath))
+                {
+                    return new NotificationResult
+                    {
+                        Success = false,
+                        ChannelName = "TelegramPhoto",
+                        ErrorMessage = "photo file not found",
+                        SentAt = DateTime.Now
+                    };
+                }
+
                 using HttpClient client = new HttpClient();
+
+                client.Timeout = TimeSpan.FromSeconds(12);
+                client.DefaultRequestHeaders.UserAgent.ParseAdd("WindowsFoulPlayer/5.0");
 
                 string url =
                     "https://api.telegram.org/bot" +
@@ -101,11 +145,26 @@ namespace WindowsFoulPlayer.Services
 
                 string errorText = await response.Content.ReadAsStringAsync();
 
+                if (string.IsNullOrWhiteSpace(errorText))
+                {
+                    errorText = "Telegram returned HTTP " + (int)response.StatusCode;
+                }
+
                 return new NotificationResult
                 {
                     Success = false,
                     ChannelName = "TelegramPhoto",
                     ErrorMessage = errorText,
+                    SentAt = DateTime.Now
+                };
+            }
+            catch (TaskCanceledException)
+            {
+                return new NotificationResult
+                {
+                    Success = false,
+                    ChannelName = "TelegramPhoto",
+                    ErrorMessage = "timeout",
                     SentAt = DateTime.Now
                 };
             }

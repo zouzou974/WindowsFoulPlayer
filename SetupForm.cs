@@ -3,7 +3,7 @@ using WindowsFoulPlayer;
 using WindowsFoulPlayer.Models;
 using WindowsFoulPlayer.Services;
 
-namespace WindowsFoulPlayer_v1._0
+namespace WindowsFoulPlayer
 {
     public partial class SetupForm : Form
     {
@@ -12,6 +12,10 @@ namespace WindowsFoulPlayer_v1._0
         public SetupForm()
         {
             InitializeComponent();
+
+            this.Text = "WindowsFoulPlayer - Configuration";
+
+            ConfigureDebugControlsVisibility();
             LoadWebcamDevices();
 
             LoadExistingConfigIntoForm();
@@ -23,10 +27,43 @@ namespace WindowsFoulPlayer_v1._0
             automaticSessionCleanupEnabledCheckBox.CheckedChanged += MainOption_CheckedChanged;
             publicIpLookupEnabledCheckBox.CheckedChanged += MainOption_CheckedChanged;
             stopShortcutEnabledCheckBox.CheckedChanged += MainOption_CheckedChanged;
+            screenshotsModeRadioButton.CheckedChanged += MainOption_CheckedChanged;
+            screenRecordingModeRadioButton.CheckedChanged += MainOption_CheckedChanged;
+
+            screenRecordingWholeSessionRadioButton.CheckedChanged += MainOption_CheckedChanged;
+            screenRecordingFirstMinutesRadioButton.CheckedChanged += MainOption_CheckedChanged;
+            screenRecordingIntervalRadioButton.CheckedChanged += MainOption_CheckedChanged;
+
+            webcamInitialPhotoOnlyRadioButton.CheckedChanged += MainOption_CheckedChanged;
+            webcamRepeatedPhotosRadioButton.CheckedChanged += MainOption_CheckedChanged;
+            webcamVideoRecordingRadioButton.CheckedChanged += MainOption_CheckedChanged;
+
+            webcamRecordingWholeSessionRadioButton.CheckedChanged += MainOption_CheckedChanged;
+            webcamRecordingFirstMinutesRadioButton.CheckedChanged += MainOption_CheckedChanged;
 
             UpdateControlStates();
         }
 
+        private void ConfigureDebugControlsVisibility()
+        {
+#if DEBUG
+            debugModeCheckBox.Visible = true;
+            debugModeCheckBox.Enabled = true;
+#else
+            debugModeCheckBox.Checked = false;
+            debugModeCheckBox.Visible = false;
+            debugModeCheckBox.Enabled = false;
+#endif
+        }
+
+        private bool IsDebugModeAllowedInCurrentBuild()
+        {
+#if DEBUG
+            return debugModeCheckBox.Checked;
+#else
+            return false;
+#endif
+        }
         private void LoadWebcamDevices()
         {
             WebcamService webcamService = new WebcamService();
@@ -71,11 +108,20 @@ namespace WindowsFoulPlayer_v1._0
 
             for (int i = 0; i < webcamDeviceComboBox.Items.Count; i++)
             {
-                if (webcamDeviceComboBox.Items[i] is WebcamDevice webcamDevice &&
-                    webcamDevice.Index == existingConfig.WebcamDeviceIndex)
+                if (webcamDeviceComboBox.Items[i] is WebcamDevice webcamDevice)
                 {
-                    webcamDeviceComboBox.SelectedIndex = i;
-                    break;
+                    bool sameName =
+                        !string.IsNullOrWhiteSpace(existingConfig.WebcamDeviceName) &&
+                        webcamDevice.Name == existingConfig.WebcamDeviceName;
+
+                    bool sameIndex =
+                        webcamDevice.Index == existingConfig.WebcamDeviceIndex;
+
+                    if (sameName || sameIndex)
+                    {
+                        webcamDeviceComboBox.SelectedIndex = i;
+                        break;
+                    }
                 }
             }
 
@@ -92,10 +138,61 @@ namespace WindowsFoulPlayer_v1._0
             automaticSessionCleanupEnabledCheckBox.Checked = existingConfig.AutomaticSessionCleanupEnabled;
             sessionRetentionDaysNumericUpDown.Value = existingConfig.SessionRetentionDays;
 
+            screenshotsModeRadioButton.Checked =
+    existingConfig.ScreenMonitoringMode == ScreenMonitoringMode.Screenshots;
+
+            screenRecordingModeRadioButton.Checked =
+                existingConfig.ScreenMonitoringMode == ScreenMonitoringMode.ScreenRecording;
+
+            screenRecordingWholeSessionRadioButton.Checked =
+                existingConfig.ScreenRecordingDurationMode == ScreenRecordingDurationMode.WholeSession;
+
+            screenRecordingFirstMinutesRadioButton.Checked =
+                existingConfig.ScreenRecordingDurationMode == ScreenRecordingDurationMode.FirstMinutes;
+
+            screenRecordingIntervalRadioButton.Checked =
+                existingConfig.ScreenRecordingDurationMode == ScreenRecordingDurationMode.Interval;
+
+            screenRecordingFirstMinutesTextBox.Text =
+                existingConfig.ScreenRecordingFirstMinutes.ToString();
+
+            screenRecordingIntervalEveryMinutesTextBox.Text =
+                existingConfig.ScreenRecordingIntervalEveryMinutes.ToString();
+
+            screenRecordingIntervalDurationMinutesTextBox.Text =
+                existingConfig.ScreenRecordingIntervalDurationMinutes.ToString();
+
+            screenRecordingMaxFileSizeMBTextBox.Text =
+                existingConfig.ScreenRecordingMaxFileSizeMB.ToString();
+
             debugModeCheckBox.Checked = existingConfig.DebugMode;
 
             stopShortcutEnabledCheckBox.Checked = existingConfig.StopShortcutEnabled;
             stopShortcutProtected = existingConfig.StopShortcutProtected;
+
+            webcamInitialPhotoOnlyRadioButton.Checked =
+    existingConfig.WebcamMonitoringMode == WebcamMonitoringMode.InitialPhotoOnly;
+
+            webcamRepeatedPhotosRadioButton.Checked =
+                existingConfig.WebcamMonitoringMode == WebcamMonitoringMode.RepeatedPhotos;
+
+            webcamVideoRecordingRadioButton.Checked =
+                existingConfig.WebcamMonitoringMode == WebcamMonitoringMode.VideoRecording;
+
+            webcamRepeatedPhotoIntervalSecondsTextBox.Text =
+                existingConfig.WebcamRepeatedPhotoIntervalSeconds.ToString();
+
+            webcamRecordingWholeSessionRadioButton.Checked =
+                existingConfig.WebcamRecordingDurationMode == WebcamRecordingDurationMode.WholeSession;
+
+            webcamRecordingFirstMinutesRadioButton.Checked =
+                existingConfig.WebcamRecordingDurationMode == WebcamRecordingDurationMode.FirstMinutes;
+
+            webcamRecordingFirstMinutesTextBox.Text =
+                existingConfig.WebcamRecordingFirstMinutes.ToString();
+
+            webcamRecordingMaxFileSizeMBTextBox.Text =
+                existingConfig.WebcamRecordingMaxFileSizeMB.ToString();
 
             if (!string.IsNullOrWhiteSpace(stopShortcutProtected))
             {
@@ -197,10 +294,12 @@ namespace WindowsFoulPlayer_v1._0
             }
 
             int webcamDeviceIndex = defaultConfig.WebcamDeviceIndex;
+            string webcamDeviceName = defaultConfig.WebcamDeviceName;
 
             if (webcamDeviceComboBox.SelectedItem is WebcamDevice selectedWebcam)
             {
                 webcamDeviceIndex = selectedWebcam.Index;
+                webcamDeviceName = selectedWebcam.Name;
             }
             else if (webcamEnabledCheckBox.Checked)
             {
@@ -242,6 +341,136 @@ namespace WindowsFoulPlayer_v1._0
                 stopShortcutProtected = existingConfig.StopShortcutProtected;
             }
 
+            ScreenMonitoringMode screenMonitoringMode =
+    screenshotsModeRadioButton.Checked
+        ? ScreenMonitoringMode.Screenshots
+        : ScreenMonitoringMode.ScreenRecording;
+
+            ScreenRecordingDurationMode screenRecordingDurationMode = ScreenRecordingDurationMode.WholeSession;
+
+            if (screenRecordingFirstMinutesRadioButton.Checked)
+            {
+                screenRecordingDurationMode = ScreenRecordingDurationMode.FirstMinutes;
+            }
+            else if (screenRecordingIntervalRadioButton.Checked)
+            {
+                screenRecordingDurationMode = ScreenRecordingDurationMode.Interval;
+            }
+
+            int screenRecordingFirstMinutes;
+
+            if (!int.TryParse(screenRecordingFirstMinutesTextBox.Text, out screenRecordingFirstMinutes))
+            {
+                MessageBox.Show("La durée des premières minutes doit être un nombre.");
+                return;
+            }
+
+            if (screenRecordingFirstMinutes <= 0)
+            {
+                MessageBox.Show("La durée des premières minutes doit être supérieure à 0.");
+                return;
+            }
+
+            int screenRecordingIntervalEveryMinutes;
+
+            if (!int.TryParse(screenRecordingIntervalEveryMinutesTextBox.Text, out screenRecordingIntervalEveryMinutes))
+            {
+                MessageBox.Show("L'intervalle d'enregistrement écran doit être un nombre.");
+                return;
+            }
+
+            if (screenRecordingIntervalEveryMinutes <= 0)
+            {
+                MessageBox.Show("L'intervalle d'enregistrement écran doit être supérieur à 0.");
+                return;
+            }
+
+            int screenRecordingIntervalDurationMinutes;
+
+            if (!int.TryParse(screenRecordingIntervalDurationMinutesTextBox.Text, out screenRecordingIntervalDurationMinutes))
+            {
+                MessageBox.Show("La durée d'enregistrement par intervalle doit être un nombre.");
+                return;
+            }
+
+            if (screenRecordingIntervalDurationMinutes <= 0)
+            {
+                MessageBox.Show("La durée d'enregistrement par intervalle doit être supérieure à 0.");
+                return;
+            }
+
+            int screenRecordingMaxFileSizeMB;
+
+            if (!int.TryParse(screenRecordingMaxFileSizeMBTextBox.Text, out screenRecordingMaxFileSizeMB))
+            {
+                MessageBox.Show("La taille maximale de la vidéo doit être un nombre.");
+                return;
+            }
+
+            if (screenRecordingMaxFileSizeMB <= 0)
+            {
+                MessageBox.Show("La taille maximale de la vidéo doit être supérieure à 0.");
+                return;
+            }
+
+            WebcamMonitoringMode webcamMonitoringMode = WebcamMonitoringMode.InitialPhotoOnly;
+
+            if (webcamRepeatedPhotosRadioButton.Checked)
+            {
+                webcamMonitoringMode = WebcamMonitoringMode.RepeatedPhotos;
+            }
+            else if (webcamVideoRecordingRadioButton.Checked)
+            {
+                webcamMonitoringMode = WebcamMonitoringMode.VideoRecording;
+            }
+
+            WebcamRecordingDurationMode webcamRecordingDurationMode =
+                webcamRecordingWholeSessionRadioButton.Checked
+                    ? WebcamRecordingDurationMode.WholeSession
+                    : WebcamRecordingDurationMode.FirstMinutes;
+
+            int webcamRepeatedPhotoIntervalSeconds;
+
+            if (!int.TryParse(webcamRepeatedPhotoIntervalSecondsTextBox.Text, out webcamRepeatedPhotoIntervalSeconds))
+            {
+                MessageBox.Show("L'intervalle des photos webcam répétées doit être un nombre.");
+                return;
+            }
+
+            if (webcamRepeatedPhotoIntervalSeconds <= 0)
+            {
+                MessageBox.Show("L'intervalle des photos webcam répétées doit être supérieur à 0.");
+                return;
+            }
+
+            int webcamRecordingFirstMinutes;
+
+            if (!int.TryParse(webcamRecordingFirstMinutesTextBox.Text, out webcamRecordingFirstMinutes))
+            {
+                MessageBox.Show("La durée des premières minutes de vidéo webcam doit être un nombre.");
+                return;
+            }
+
+            if (webcamRecordingFirstMinutes <= 0)
+            {
+                MessageBox.Show("La durée des premières minutes de vidéo webcam doit être supérieure à 0.");
+                return;
+            }
+
+            int webcamRecordingMaxFileSizeMB;
+
+            if (!int.TryParse(webcamRecordingMaxFileSizeMBTextBox.Text, out webcamRecordingMaxFileSizeMB))
+            {
+                MessageBox.Show("La taille maximale de la vidéo webcam doit être un nombre.");
+                return;
+            }
+
+            if (webcamRecordingMaxFileSizeMB <= 0)
+            {
+                MessageBox.Show("La taille maximale de la vidéo webcam doit être supérieure à 0.");
+                return;
+            }
+
             AppConfig config = new AppConfig
             {
                 PasswordHash = passwordHash,
@@ -255,16 +484,29 @@ namespace WindowsFoulPlayer_v1._0
                 RepeatedScreenshotsEnabled = repeatedScreenshotsEnabledCheckBox.Checked,
                 ScreenshotIntervalSeconds = screenshotIntervalSeconds,
                 MaxMonitoringDurationMinutes = maxMonitoringDurationMinutes,
-                DebugMode = debugModeCheckBox.Checked,
+                DebugMode = IsDebugModeAllowedInCurrentBuild(),
                 StartWithWindows = startWithWindowsCheckBox.Checked,
                 SendInitialScreenshotToTelegram = sendInitialScreenshotToTelegramCheckBox.Checked,
                 WebcamEnabled = webcamEnabledCheckBox.Checked,
                 WebcamDeviceIndex = webcamDeviceIndex,
+                WebcamDeviceName = webcamDeviceName,
                 SendWebcamPhotoToTelegram = sendWebcamPhotoToTelegramCheckBox.Checked,
                 AutomaticSessionCleanupEnabled = automaticSessionCleanupEnabledCheckBox.Checked,
                 SessionRetentionDays = (int)sessionRetentionDaysNumericUpDown.Value,
                 StopShortcutEnabled = stopShortcutEnabledCheckBox.Checked,
                 StopShortcutProtected = stopShortcutEnabledCheckBox.Checked ? stopShortcutProtected : "",
+                ScreenMonitoringMode = screenMonitoringMode,
+                ScreenRecordingDurationMode = screenRecordingDurationMode,
+                ScreenRecordingFirstMinutes = screenRecordingFirstMinutes,
+                ScreenRecordingIntervalEveryMinutes = screenRecordingIntervalEveryMinutes,
+                ScreenRecordingIntervalDurationMinutes = screenRecordingIntervalDurationMinutes,
+                ScreenRecordingMaxFileSizeMB = screenRecordingMaxFileSizeMB,
+                WebcamMonitoringMode = webcamMonitoringMode,
+                WebcamRepeatedPhotoIntervalSeconds = webcamRepeatedPhotoIntervalSeconds,
+                WebcamRecordingDurationMode = webcamRecordingDurationMode,
+                WebcamRecordingFirstMinutes = webcamRecordingFirstMinutes,
+                WebcamRecordingMaxFileSizeMB = webcamRecordingMaxFileSizeMB,
+
             };
 
             ConfigService configService = new ConfigService();
@@ -322,6 +564,14 @@ namespace WindowsFoulPlayer_v1._0
             bool publicIpLookupEnabled = publicIpLookupEnabledCheckBox.Checked;
 
             bool stopShortcutEnabled = stopShortcutEnabledCheckBox.Checked;
+            bool screenRecordingMode = screenRecordingModeRadioButton.Checked;
+            bool screenshotsMode = screenshotsModeRadioButton.Checked;
+
+
+            bool webcamRepeatedPhotosMode = webcamRepeatedPhotosRadioButton.Checked;
+            bool webcamVideoRecordingMode = webcamVideoRecordingRadioButton.Checked;
+            bool webcamRecordingFirstMinutesMode = webcamRecordingFirstMinutesRadioButton.Checked;
+
 
             setStopShortcutButton.Enabled = stopShortcutEnabled;
             stopShortcutStatusLabel.Enabled = stopShortcutEnabled;
@@ -332,8 +582,25 @@ namespace WindowsFoulPlayer_v1._0
             sessionRetentionDaysNumericUpDown.Enabled = automaticSessionCleanupEnabled;
             sessionRetentionDaysUnitLabel.Enabled = automaticSessionCleanupEnabled;
 
-            screenshotIntervalSecondsTextBox.Enabled = repeatedScreenshotsEnabled;
-            maxMonitoringDurationMinutesTextBox.Enabled = repeatedScreenshotsEnabled;
+            screenshotEnabledCheckBox.Enabled = screenshotsMode;
+            repeatedScreenshotsEnabledCheckBox.Enabled = screenshotsMode;
+
+            screenshotIntervalSecondsTextBox.Enabled =
+                screenshotsMode && repeatedScreenshotsEnabledCheckBox.Checked;
+
+            maxMonitoringDurationMinutesTextBox.Enabled =
+                screenshotsMode && repeatedScreenshotsEnabledCheckBox.Checked;
+
+            screenRecordingOptionsGroupBox.Enabled = screenRecordingMode;
+
+            screenRecordingFirstMinutesTextBox.Enabled =
+                screenRecordingMode && screenRecordingFirstMinutesRadioButton.Checked;
+
+            screenRecordingIntervalEveryMinutesTextBox.Enabled =
+                screenRecordingMode && screenRecordingIntervalRadioButton.Checked;
+
+            screenRecordingIntervalDurationMinutesTextBox.Enabled =
+                screenRecordingMode && screenRecordingIntervalRadioButton.Checked;
 
             telegramBotTokenTextBox.Enabled = telegramEnabled;
             telegramChatIdTextBox.Enabled = telegramEnabled;
@@ -346,6 +613,26 @@ namespace WindowsFoulPlayer_v1._0
                 telegramEnabled && webcamEnabled;
 
             webcamDeviceComboBox.Enabled = webcamEnabled;
+
+            webcamMonitoringModeGroupBox.Enabled = webcamEnabled;
+
+            webcamRepeatedPhotoIntervalSecondsTextBox.Enabled =
+                webcamEnabled && webcamRepeatedPhotosMode;
+
+            webcamRecordingOptionsGroupBox.Enabled =
+                webcamEnabled && webcamVideoRecordingMode;
+
+            webcamRecordingWholeSessionRadioButton.Enabled =
+                webcamEnabled && webcamVideoRecordingMode;
+
+            webcamRecordingFirstMinutesRadioButton.Enabled =
+                webcamEnabled && webcamVideoRecordingMode;
+
+            webcamRecordingFirstMinutesTextBox.Enabled =
+                webcamEnabled && webcamVideoRecordingMode && webcamRecordingFirstMinutesMode;
+
+            webcamRecordingMaxFileSizeMBTextBox.Enabled =
+                webcamEnabled && webcamVideoRecordingMode;
         }
 
         private void MainOption_CheckedChanged(object? sender, EventArgs e)
@@ -480,5 +767,7 @@ namespace WindowsFoulPlayer_v1._0
 
             stopShortcutStatusLabel.Text = "Raccourci configuré";
         }
+
+
     }
 }

@@ -11,8 +11,8 @@ namespace WindowsFoulPlayer.Services
             {
                 using HttpClient httpClient = new HttpClient();
 
-                httpClient.Timeout = TimeSpan.FromSeconds(20);
-                httpClient.DefaultRequestHeaders.UserAgent.ParseAdd("WindowsFoulPlayer/4.0");
+                httpClient.Timeout = TimeSpan.FromSeconds(5);
+                httpClient.DefaultRequestHeaders.UserAgent.ParseAdd("WindowsFoulPlayer/5.0");
 
                 string json = await httpClient.GetStringAsync(
                     "http://ip-api.com/json/?fields=status,country,regionName,city,isp,lat,lon"
@@ -27,7 +27,7 @@ namespace WindowsFoulPlayer.Services
                 {
                     return new IpLocationInfo
                     {
-                        Status = status
+                        Status = "failed"
                     };
                 }
 
@@ -42,7 +42,7 @@ namespace WindowsFoulPlayer.Services
                     Longitude = GetDoubleValue(root, "lon")
                 };
             }
-            catch (Exception ex)
+            catch
             {
                 return new IpLocationInfo
                 {
